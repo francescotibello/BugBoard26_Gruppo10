@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import CreateIssueModal from "@/components/CreateIssueModal";
 import FilterBar, { DEFAULT_FILTERS, FilterState } from "@/components/FilterBar";
 import IssueCard from "@/components/IssueCard";
 import { ApiError, getIssues } from "@/lib/api";
@@ -20,6 +21,7 @@ export default function DashboardPage() {
     const [loadingIssues, setLoadingIssues] = useState(false);
     const [errorMsg, setErrorMsg] = useState<string | null>(null);
     const [currentPage, setCurrentPage] = useState(1);
+    const [showCreateModal, setShowCreateModal] = useState(false);
 
     const loadIssues = useCallback(async () => {
         setLoadingIssues(true);
@@ -87,6 +89,12 @@ export default function DashboardPage() {
     const handleFilterChange = (next: FilterState) => {
         setFilters(next);
         setCurrentPage(1);
+    };
+
+    const handleIssueCreated = () => {
+        setShowCreateModal(false);
+        setCurrentPage(1);
+        loadIssues();
     };
 
     useEffect(() => {
@@ -163,12 +171,22 @@ export default function DashboardPage() {
                             )}
                         </p>
                     </div>
-                    <button
-                        onClick={handleLogout}
-                        className="bg-red-500 text-white font-bold px-4 py-2 rounded hover:bg-red-600 transition self-start sm:self-auto"
-                    >
-                        Esci
-                    </button>
+                    <div className="flex items-center gap-2 self-start sm:self-auto">
+                        <button
+                            type="button"
+                            onClick={() => setShowCreateModal(true)}
+                            className="bg-blue-600 text-white font-bold px-4 py-2 rounded hover:bg-blue-700 transition"
+                        >
+                            Nuova segnalazione
+                        </button>
+                        <button
+                            type="button"
+                            onClick={handleLogout}
+                            className="bg-red-500 text-white font-bold px-4 py-2 rounded hover:bg-red-600 transition"
+                        >
+                            Esci
+                        </button>
+                    </div>
                 </div>
 
                 <FilterBar
@@ -219,6 +237,14 @@ export default function DashboardPage() {
                     </div>
                 )}
             </div>
+
+            {showCreateModal && (
+                <CreateIssueModal
+                    onClose={() => setShowCreateModal(false)}
+                    onCreated={handleIssueCreated}
+                    onUnauthorized={() => router.replace("/")}
+                />
+            )}
         </div>
     );
 }
