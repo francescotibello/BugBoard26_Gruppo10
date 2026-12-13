@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import {
     formatDateTime,
     formatLocalDate,
@@ -43,81 +44,88 @@ function getDeadlineInfo(deadline: string): { text: string; className: string } 
     };
 }
 
-export default function IssueCard({ issue }: IssueCardProps) {
+export default function IssueCard({ issue }: Readonly<IssueCardProps>) {
     const deadlineInfo = issue.deadline ? getDeadlineInfo(issue.deadline) : null;
 
     return (
-        <article className="border border-gray-200 rounded-lg p-5 bg-white hover:border-gray-300 transition">
-            <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
-                <div className="space-y-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-xs font-mono text-gray-500">#{issue.id}</span>
-                        <h2 className="text-lg font-bold text-black">{issue.title}</h2>
-                    </div>
+        <Link href={`/issues/${issue.id}`} className="block">
+            <article className="border border-gray-200 rounded-lg p-5 bg-white hover:border-blue-400 hover:shadow-sm transition cursor-pointer">
+                <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+                    <div className="space-y-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                            <span className="text-xs font-mono text-gray-500">
+                                #{issue.id}
+                            </span>
+                            <h2 className="text-lg font-bold text-black">{issue.title}</h2>
+                        </div>
 
-                    <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span className="px-2 py-0.5 rounded bg-gray-100 text-gray-700 font-semibold border border-gray-200">
-              {ISSUE_TYPE_LABELS[issue.type]}
-            </span>
+                        <div className="flex flex-wrap items-center gap-2 text-xs">
+                            <span className="px-2 py-0.5 rounded bg-gray-100 text-gray-700 font-semibold border border-gray-200">
+                                {ISSUE_TYPE_LABELS[issue.type]}
+                            </span>
 
-                        <span
-                            className={`px-2 py-0.5 rounded font-semibold border ${
-                                ISSUE_STATUS_STYLES[issue.status]
-                            }`}
-                        >
-              {ISSUE_STATUS_LABELS[issue.status]}
-            </span>
-
-                        {issue.priority && (
                             <span
-                                className={`px-2 py-0.5 rounded font-semibold ${
-                                    ISSUE_PRIORITY_STYLES[issue.priority]
+                                className={`px-2 py-0.5 rounded font-semibold border ${
+                                    ISSUE_STATUS_STYLES[issue.status]
                                 }`}
                             >
-                Priorità: {ISSUE_PRIORITY_LABELS[issue.priority]}
-              </span>
-                        )}
+                                {ISSUE_STATUS_LABELS[issue.status]}
+                            </span>
 
-                        {issue.duplicateOfId !== null && (
-                            <span className="px-2 py-0.5 rounded bg-purple-100 text-purple-700 border border-purple-200 font-semibold">
-                Duplicato di #{issue.duplicateOfId}
-              </span>
-                        )}
+                            {issue.priority && (
+                                <span
+                                    className={`px-2 py-0.5 rounded font-semibold ${
+                                        ISSUE_PRIORITY_STYLES[issue.priority]
+                                    }`}
+                                >
+                                    Priorità: {ISSUE_PRIORITY_LABELS[issue.priority]}
+                                </span>
+                            )}
 
-                        {deadlineInfo && (
-                            <span
-                                className={`px-2 py-0.5 rounded border font-semibold ${deadlineInfo.className}`}
-                            >
-                {deadlineInfo.text}
-              </span>
-                        )}
+                            {issue.duplicateOfId !== null && (
+                                <span className="px-2 py-0.5 rounded bg-purple-100 text-purple-700 border border-purple-200 font-semibold">
+                                    Duplicato di #{issue.duplicateOfId}
+                                </span>
+                            )}
+
+                            {deadlineInfo && (
+                                <span
+                                    className={`px-2 py-0.5 rounded border font-semibold ${deadlineInfo.className}`}
+                                >
+                                    {deadlineInfo.text}
+                                </span>
+                            )}
+                        </div>
+                    </div>
+
+                    <div className="text-xs text-gray-500 sm:text-right shrink-0">
+                        <div>
+                            Segnalata da{" "}
+                            <span className="font-semibold text-gray-700">
+                                {issue.reporter.name}
+                            </span>
+                        </div>
+                        <div>{formatDateTime(issue.createdAt)}</div>
+                        <div className="text-blue-600 font-semibold mt-1">
+                            Apri dettaglio &rarr;
+                        </div>
                     </div>
                 </div>
 
-                <div className="text-xs text-gray-500 sm:text-right shrink-0">
-                    <div>
-                        Segnalata da{" "}
-                        <span className="font-semibold text-gray-700">
-              {issue.reporter.name}
-            </span>
+                <p className="text-sm text-gray-700 mt-3 whitespace-pre-line">
+                    {issue.description}
+                </p>
+
+                {issue.imageUrl && (
+                    <div className="mt-3">
+                        <img
+                            src={issue.imageUrl}
+                            alt={`Allegato issue #${issue.id}`}
+                            className="max-h-64 rounded border border-gray-200 object-contain"
+                        />
                     </div>
-                    <div>{formatDateTime(issue.createdAt)}</div>
-                </div>
-            </div>
-
-            <p className="text-sm text-gray-700 mt-3 whitespace-pre-line">
-                {issue.description}
-            </p>
-
-            {issue.imageUrl && (
-                <div className="mt-3">
-                    <img
-                        src={issue.imageUrl}
-                        alt={`Allegato issue #${issue.id}`}
-                        className="max-h-64 rounded border border-gray-200 object-contain"
-                    />
-                </div>
-            )}
-        </article>
+                )}
+            </article>
+        </Link>
     );
 }
