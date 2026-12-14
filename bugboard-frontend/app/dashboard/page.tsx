@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import CreateIssueModal from "@/components/CreateIssueModal";
+import CreateUserModal from "@/components/CreateUserModal";
 import FilterBar, { DEFAULT_FILTERS, FilterState } from "@/components/FilterBar";
 import IssueCard from "@/components/IssueCard";
 import { ApiError, getIssues } from "@/lib/api";
@@ -22,6 +23,8 @@ export default function DashboardPage() {
     const [errorMsg, setErrorMsg] = useState<string | null>(null);
     const [currentPage, setCurrentPage] = useState(1);
     const [showCreateModal, setShowCreateModal] = useState(false);
+    const [showCreateUserModal, setShowCreateUserModal] = useState(false);
+    const [userCreatedMsg, setUserCreatedMsg] = useState<string | null>(null);
 
     const loadIssues = useCallback(async () => {
         setLoadingIssues(true);
@@ -95,6 +98,14 @@ export default function DashboardPage() {
         setShowCreateModal(false);
         setCurrentPage(1);
         loadIssues();
+    };
+
+    const handleUserCreated = (created: UserResponse) => {
+        const roleLabel = created.role === "ADMIN" ? "Amministratore" : "Utente normale";
+        setShowCreateUserModal(false);
+        setUserCreatedMsg(
+            `Utenza creata: ${created.name} (${created.email}) - ${roleLabel}.`
+        );
     };
 
     useEffect(() => {
@@ -171,7 +182,19 @@ export default function DashboardPage() {
                             )}
                         </p>
                     </div>
-                    <div className="flex items-center gap-2 self-start sm:self-auto">
+                    <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+                        {admin && (
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setUserCreatedMsg(null);
+                                    setShowCreateUserModal(true);
+                                }}
+                                className="bg-emerald-600 text-white font-bold px-4 py-2 rounded hover:bg-emerald-700 transition"
+                            >
+                                Nuovo utente
+                            </button>
+                        )}
                         <button
                             type="button"
                             onClick={() => setShowCreateModal(true)}
@@ -188,6 +211,19 @@ export default function DashboardPage() {
                         </button>
                     </div>
                 </div>
+
+                {userCreatedMsg && (
+                    <div className="bg-emerald-100 border border-emerald-400 text-emerald-800 px-4 py-3 rounded mb-4 text-sm flex items-center justify-between">
+                        <span>{userCreatedMsg}</span>
+                        <button
+                            type="button"
+                            onClick={() => setUserCreatedMsg(null)}
+                            className="underline font-semibold ml-4"
+                        >
+                            Chiudi
+                        </button>
+                    </div>
+                )}
 
                 <FilterBar
                     filters={filters}
@@ -242,6 +278,14 @@ export default function DashboardPage() {
                 <CreateIssueModal
                     onClose={() => setShowCreateModal(false)}
                     onCreated={handleIssueCreated}
+                    onUnauthorized={() => router.replace("/")}
+                />
+            )}
+
+            {admin && showCreateUserModal && (
+                <CreateUserModal
+                    onClose={() => setShowCreateUserModal(false)}
+                    onCreated={handleUserCreated}
                     onUnauthorized={() => router.replace("/")}
                 />
             )}
