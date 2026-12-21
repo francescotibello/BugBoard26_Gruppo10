@@ -120,6 +120,60 @@ class IssueSearchServiceTest {
         assertEquals(2L, result.get(2).getId()); // null in fondo
     }
 
+    @Test
+    @SuppressWarnings("unchecked")
+    void searchIssues_sortByTitleAsc_ordersCaseInsensitivelyKeepingNullsLast() {
+        User reporter = reporter();
+        Issue zeta = issueWithPriority(1L, IssuePriority.MEDIUM, reporter);
+        zeta.setTitle("zeta");
+
+        Issue noTitle = issueWithPriority(2L, IssuePriority.MEDIUM, reporter);
+        noTitle.setTitle(null);
+
+        Issue alpha = issueWithPriority(3L, IssuePriority.MEDIUM, reporter);
+        alpha.setTitle("Alpha");
+
+        Issue beta = issueWithPriority(4L, IssuePriority.MEDIUM, reporter);
+        beta.setTitle("beta");
+
+        when(issueRepository.findAll(any(Specification.class)))
+                .thenReturn(List.of(zeta, noTitle, alpha, beta));
+
+        List<IssueResponse> result = issueService.searchIssues(
+                null, null, null, "title", "asc");
+
+        assertEquals(4, result.size());
+        assertEquals(3L, result.get(0).getId()); // Alpha
+        assertEquals(4L, result.get(1).getId()); // beta
+        assertEquals(1L, result.get(2).getId()); // zeta
+        assertEquals(2L, result.get(3).getId()); // null in fondo
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void searchIssues_sortByTitleDesc_ordersCaseInsensitivelyKeepingNullsLast() {
+        User reporter = reporter();
+        Issue alpha = issueWithPriority(1L, IssuePriority.MEDIUM, reporter);
+        alpha.setTitle("Alpha");
+
+        Issue noTitle = issueWithPriority(2L, IssuePriority.MEDIUM, reporter);
+        noTitle.setTitle(null);
+
+        Issue zeta = issueWithPriority(3L, IssuePriority.MEDIUM, reporter);
+        zeta.setTitle("zeta");
+
+        when(issueRepository.findAll(any(Specification.class)))
+                .thenReturn(List.of(alpha, noTitle, zeta));
+
+        List<IssueResponse> result = issueService.searchIssues(
+                null, null, null, "title", "desc");
+
+        assertEquals(3, result.size());
+        assertEquals(3L, result.get(0).getId()); // zeta
+        assertEquals(1L, result.get(1).getId()); // Alpha
+        assertEquals(2L, result.get(2).getId()); // null in fondo
+    }
+
     // ---------- metodi di supporto ----------
 
     private User reporter() {

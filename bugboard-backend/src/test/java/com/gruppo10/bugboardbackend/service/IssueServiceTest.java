@@ -24,14 +24,15 @@ import static org.mockito.Mockito.*;
 // Test unitari di IssueService, senza contesto Spring né database (i repository sono mock).
 //
 // markAsDuplicate(issueId, originalId, actor) - Requisito 16. Classi di equivalenza:
-//   - actor NON admin                         -> SecurityException, nessun accesso al DB
+//   - actor nullo o NON admin                 -> SecurityException, nessun accesso al DB
 //   - issueId == originalId                   -> IllegalArgumentException
 //   - issue da chiudere inesistente           -> EntityNotFoundException
 //   - issue originale inesistente             -> EntityNotFoundException
 //   - tutto valido                            -> issue CLOSED, collegata all'originale, riga di cronologia
 //
 // setDeadline(issueId, deadline, actor) - Requisito 18. Classi di equivalenza:
-//   - actor NON admin                         -> SecurityException, nessun accesso al DB
+//   - actor nullo o NON admin                 -> SecurityException, nessun accesso al DB
+//   - deadline nulla                          -> IllegalArgumentException, nessun accesso al DB
 //   - issue inesistente                       -> EntityNotFoundException
 //   - tutto valido                            -> scadenza impostata, riga di cronologia
 @ExtendWith(MockitoExtension.class)
@@ -56,6 +57,21 @@ class IssueServiceTest {
         User normalUser = user(2L, Role.USER);
 
         assertThrows(SecurityException.class, () -> issueService.markAsDuplicate(1L, 2L, normalUser));
+
+        verifyNoInteractions(issueRepository, historyRepository);
+    }
+
+    @Test
+    void markAsDuplicate_whenActorIsNull_throwsSecurityException() {
+        assertThrows(SecurityException.class, () -> issueService.markAsDuplicate(1L, 2L, null));
+
+        verifyNoInteractions(issueRepository, historyRepository);
+    }
+
+    @Test
+    void setDeadline_whenActorIsNull_throwsSecurityException() {
+        assertThrows(SecurityException.class, () ->
+                issueService.setDeadline(1L, LocalDate.of(2026, 12, 31), null));
 
         verifyNoInteractions(issueRepository, historyRepository);
     }
