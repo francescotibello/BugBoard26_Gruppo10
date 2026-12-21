@@ -177,7 +177,7 @@ public class IssueService {
     }
 
     private void requireAdmin(User actor, String operation) {
-        if (actor.getRole() != Role.ADMIN) {
+        if (actor == null || actor.getRole() != Role.ADMIN) {
             throw new SecurityException("Operazione negata: solo gli amministratori possono " + operation + ".");
         }
     }
