@@ -4,6 +4,9 @@ import { useState } from "react";
 import { ApiError, createUser } from "@/lib/api";
 import { Role, UserResponse } from "@/types/api";
 
+const EMAIL_DOMAIN = "@bugboard.com";
+const LOCAL_PART_REGEX = /^[a-z0-9]+([._-][a-z0-9]+)*$/;
+
 interface CreateUserModalProps {
     onClose: () => void;
     onCreated: (user: UserResponse) => void;
@@ -16,7 +19,7 @@ export default function CreateUserModal({
                                             onUnauthorized,
                                         }: Readonly<CreateUserModalProps>) {
     const [name, setName] = useState("");
-    const [email, setEmail] = useState("");
+    const [emailPrefix, setEmailPrefix] = useState("");
     const [password, setPassword] = useState("");
     const [role, setRole] = useState<Role>("USER");
 
@@ -28,14 +31,23 @@ export default function CreateUserModal({
         setErrorMsg(null);
 
         const trimmedName = name.trim();
-        const trimmedEmail = email.trim();
+        let normalizedPrefix = emailPrefix.trim().toLowerCase();
+        if (normalizedPrefix.endsWith(EMAIL_DOMAIN)) {
+            normalizedPrefix = normalizedPrefix.slice(0, -EMAIL_DOMAIN.length);
+        }
 
         if (!trimmedName) {
             setErrorMsg("Il nome è obbligatorio.");
             return;
         }
-        if (!trimmedEmail) {
-            setErrorMsg("L'email è obbligatoria.");
+        if (!normalizedPrefix) {
+            setErrorMsg("Lo username email è obbligatorio.");
+            return;
+        }
+        if (!LOCAL_PART_REGEX.test(normalizedPrefix)) {
+            setErrorMsg(
+                "Inserisci solo la parte iniziale dell'email (lettere, numeri, punti, trattini o underscore)."
+            );
             return;
         }
         if (!password.trim()) {
@@ -47,7 +59,7 @@ export default function CreateUserModal({
         try {
             const created = await createUser({
                 name: trimmedName,
-                email: trimmedEmail,
+                email: normalizedPrefix,
                 password,
                 role,
             });
@@ -111,17 +123,26 @@ export default function CreateUserModal({
                             htmlFor="new-user-email"
                             className="block text-sm font-semibold text-gray-800 mb-1"
                         >
-                            Email
+                            Email aziendale
                         </label>
-                        <input
-                            id="new-user-email"
-                            type="email"
-                            required
-                            placeholder="mario.rossi@bugboard.com"
-                            value={email}
-                            onChange={(e) => setEmail(e.target.value)}
-                            className="w-full border border-gray-300 rounded px-3 py-2 text-sm text-black focus:outline-none focus:border-blue-500"
-                        />
+                        <div className="flex items-stretch border border-gray-300 rounded overflow-hidden focus-within:border-blue-500">
+                            <input
+                                id="new-user-email"
+                                type="text"
+                                required
+                                autoComplete="off"
+                                placeholder="mario.rossi"
+                                value={emailPrefix}
+                                onChange={(e) => setEmailPrefix(e.target.value)}
+                                className="flex-1 min-w-0 px-3 py-2 text-sm text-black focus:outline-none"
+                            />
+                            <span className="flex items-center px-3 bg-gray-100 border-l border-gray-300 text-sm text-gray-600 select-none">
+                                {EMAIL_DOMAIN}
+                            </span>
+                        </div>
+                        <p className="mt-1 text-xs text-gray-500">
+                            Inserisci solo il nome utente (lettere, numeri, punti, trattini o underscore).
+                        </p>
                     </div>
 
                     <div>
