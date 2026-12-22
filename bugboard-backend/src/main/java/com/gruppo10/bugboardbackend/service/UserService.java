@@ -13,18 +13,21 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class UserService {
 
+    public static final String EMAIL_DOMAIN = "@bugboard.com";
+    private static final String LOCAL_PART_PATTERN = "^[a-z0-9]+([._-][a-z0-9]+)*$";
+
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
 
     // Requisito 1: Account da amministratore già attivo all'avvio del sistema
     @PostConstruct
     public void initDefaultAdmin() {
-        // Controlla se l'admin esiste già per evitare duplicati ai successivi riavvii
-        if (userRepository.findByEmail("admin@bugboard.com").isEmpty()) {
+        String defaultAdminEmail = "admin" + EMAIL_DOMAIN;
+        if (userRepository.findByEmail(defaultAdminEmail).isEmpty()) {
             User defaultAdmin = User.builder()
                     .name("Amministratore di Sistema")
-                    .email("admin@bugboard.com")
-                    .password(passwordEncoder.encode("admin123")) // La password deve essere salvata criptata
+                    .email(defaultAdminEmail)
+                    .password(passwordEncoder.encode("admin123"))
                     .role(Role.ADMIN)
                     .build();
             userRepository.save(defaultAdmin);
@@ -34,17 +37,15 @@ public class UserService {
     // Requisito 1: Un amministratore può creare ulteriori utenze (normali o di amministrazione)
     @Transactional
     public User createUser(String name, String email, String rawPassword, Role role, User currentUser) {
-        // Solo gli ADMIN possono creare nuovi utenti
         if (currentUser == null || currentUser.getRole() != Role.ADMIN) {
             throw new SecurityException("Operazione negata: solo gli amministratori possono creare nuove utenze.");
         }
 
-        // Controllo validità dei campi obbligatori
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("Il nome è obbligatorio.");
         }
         if (email == null || email.isBlank()) {
-            throw new IllegalArgumentException("L'email è obbligatoria.");
+            throw new IllegalArgumentException("Lo username email è obbligatorio.");
         }
         if (rawPassword == null || rawPassword.isBlank()) {
             throw new IllegalArgumentException("La password è obbligatoria.");
@@ -53,19 +54,32 @@ public class UserService {
             throw new IllegalArgumentException("Il ruolo è obbligatorio (USER o ADMIN).");
         }
 
-        // Verifica che l'email non sia già registrata nel database
-        if (userRepository.findByEmail(email.trim()).isPresent()) {
+        String normalizedEmail = normalizeCompanyEmail(email);
+
+        if (userRepository.findByEmail(normalizedEmail).isPresent()) {
             throw new IllegalArgumentException("Errore: Email già in uso.");
         }
 
-        // Creazione dell'utente con password cifrata tramite BCrypt
         User newUser = User.builder()
                 .name(name.trim())
-                .email(email.trim())
+                .email(normalizedEmail)
                 .password(passwordEncoder.encode(rawPassword))
                 .role(role)
                 .build();
 
         return userRepository.save(newUser);
+    }
+
+    private String normalizeCompanyEmail(String rawEmail) {
+        String localPart = rawEmail.trim().toLowerCase();
+        if (localPart.endsWith(EMAIL_DOMAIN)) {
+            localPart = localPart.substring(0, localPart.length() - EMAIL_DOMAIN.length());
+        }
+        if (localPart.contains("@") || !localPart.matches(LOCAL_PART_PATTERN)) {
+            throw new IllegalArgumentException(
+                    "Inserisci solo la parte iniziale dell'email (lettere, numeri, punti, trattini o underscore), senza altri domini."
+            );
+        }
+        return localPart + EMAIL_DOMAIN;
     }
 }
