@@ -65,6 +65,7 @@ public class SecurityConfig {
     }
 
     // 5. La catena di filtri: abilitiamo CORS, disabilitiamo CSRF, apriamo /api/auth/** e impostiamo tutto Stateless
+    @SuppressWarnings("java:S4502")
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) {
         http

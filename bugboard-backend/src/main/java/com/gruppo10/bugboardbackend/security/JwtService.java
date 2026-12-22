@@ -4,11 +4,14 @@ import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.security.Keys;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
+import java.nio.charset.StandardCharsets;
 import java.security.Key;
-import java.util.Date;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Function;
@@ -16,9 +19,11 @@ import java.util.function.Function;
 @Service
 public class JwtService {
 
-    // Chiave segreta usata per firmare il token.
-    // Deve essere sufficientemente lunga (almeno 256 bit) per l'algoritmo HS256.
-    private static final String SECRET_KEY = "QuestaEUnaChiaveSegretaMoltoLungaPerIlProgettoBugBoardGruppo10";
+    private final String secretKey;
+
+    public JwtService(@Value("${app.jwt.secret}") String secretKey) {
+        this.secretKey = secretKey;
+    }
 
     // Estrae l'email (subject) dal token
     public String extractUsername(String token) {
@@ -38,11 +43,13 @@ public class JwtService {
 
     // Genera un token aggiungendo eventuali claim extra (es. il ruolo)
     public String generateToken(Map<String, Object> extraClaims, UserDetails userDetails) {
+        Instant now = Instant.now();
+        Instant expiration = now.plus(24, ChronoUnit.HOURS);
         return Jwts.builder()
                 .setClaims(extraClaims)
-                .setSubject(userDetails.getUsername()) // Impostiamo l'email come subject
-                .setIssuedAt(new Date(System.currentTimeMillis()))
-                .setExpiration(new Date(System.currentTimeMillis() + 1000 * 60 * 60 * 24)) // Validità: 24 ore
+                .setSubject(userDetails.getUsername())
+                .claim(Claims.ISSUED_AT, now.getEpochSecond())
+                .claim(Claims.EXPIRATION, expiration.getEpochSecond())
                 .signWith(getSignInKey(), SignatureAlgorithm.HS256)
                 .compact();
     }
@@ -54,11 +61,13 @@ public class JwtService {
     }
 
     private boolean isTokenExpired(String token) {
-        return extractExpiration(token).before(new Date());
+        Instant expiration = extractExpiration(token);
+        return expiration == null || expiration.isBefore(Instant.now());
     }
 
-    private Date extractExpiration(String token) {
-        return extractClaim(token, Claims::getExpiration);
+    private Instant extractExpiration(String token) {
+        Number expirationEpochSeconds = extractClaim(token, claims -> claims.get(Claims.EXPIRATION, Number.class));
+        return expirationEpochSeconds != null ? Instant.ofEpochSecond(expirationEpochSeconds.longValue()) : null;
     }
 
     // Decodifica il token usando la chiave segreta
@@ -72,7 +81,7 @@ public class JwtService {
 
     // Genera la chiave di firma crittografica
     private Key getSignInKey() {
-        byte[] keyBytes = SECRET_KEY.getBytes();
+        byte[] keyBytes = secretKey.getBytes(StandardCharsets.UTF_8);
         return Keys.hmacShaKeyFor(keyBytes);
     }
 }

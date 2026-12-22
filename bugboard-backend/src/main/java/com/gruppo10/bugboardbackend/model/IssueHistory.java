@@ -1,8 +1,13 @@
 package com.gruppo10.bugboardbackend.model;
 
 import jakarta.persistence.*;
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 
 @Entity
 @Table(name = "issue_history")
@@ -35,6 +40,6 @@ public class IssueHistory {
 
     @PrePersist
     protected void onCreate() {
-        timestamp = LocalDateTime.now();
+        timestamp = LocalDateTime.now(ZoneId.of("Europe/Rome"));
     }
 }

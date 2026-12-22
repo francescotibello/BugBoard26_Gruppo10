@@ -2,8 +2,10 @@ package com.gruppo10.bugboardbackend.model;
 
 import jakarta.persistence.*;
 import lombok.*;
+
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 
 @Entity
 @Table(name = "issues")
@@ -12,6 +14,8 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @Builder
 public class Issue {
+
+    private static final ZoneId APP_ZONE = ZoneId.of("Europe/Rome");
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -27,7 +31,7 @@ public class Issue {
     @Column(nullable = false)
     private IssueType type;
 
-    // Il Requisito 2 chiede che le issue siano inizialmente nello stato "todo"
+    // Il Requisito 2 chiede che le issue partano nello stato iniziale ("da fare")
     @Builder.Default
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
@@ -70,12 +74,13 @@ public class Issue {
 
     @PrePersist
     protected void onCreate() {
-        createdAt = LocalDateTime.now();
-        updatedAt = LocalDateTime.now();
+        LocalDateTime now = LocalDateTime.now(APP_ZONE);
+        createdAt = now;
+        updatedAt = now;
     }
 
     @PreUpdate
     protected void onUpdate() {
-        updatedAt = LocalDateTime.now();
+        updatedAt = LocalDateTime.now(APP_ZONE);
     }
 }

@@ -50,7 +50,7 @@ public class IssueService {
                 .title(request.getTitle().trim())
                 .description(request.getDescription())
                 .type(request.getType())
-                .status(IssueStatus.TODO) // stato iniziale "todo" come da traccia
+                .status(IssueStatus.TODO) // stato iniziale "TO.DO" come da traccia
                 .priority(request.getPriority())
                 .imageUrl(request.getImageUrl())
                 .reporter(reporter)

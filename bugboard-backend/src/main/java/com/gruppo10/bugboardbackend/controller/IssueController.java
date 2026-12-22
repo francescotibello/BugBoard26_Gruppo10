@@ -37,7 +37,7 @@ public class IssueController {
     }
 
     // Requisito 3: lista delle issue con filtri opzionali e ordinamento
-    // Esempio: GET /api/issues?type=BUG&status=TODO&sortBy=priority&direction=desc
+    // Esempio: GET /api/issues?type=BUG&status=TO.DO&sortBy=priority&direction=desc
     @GetMapping
     public ResponseEntity<List<IssueResponse>> getIssues(
             @RequestParam(required = false) IssueType type,

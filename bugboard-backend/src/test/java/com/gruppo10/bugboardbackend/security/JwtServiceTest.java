@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.*;
 //   - token presentato da un utente con email diversa   -> false
 class JwtServiceTest {
 
-    private final JwtService jwtService = new JwtService();
+    private final JwtService jwtService = new JwtService("k".repeat(32));
 
     @Test
     void generateTokenAndValidate_whenSameUser_returnsTrueAndExtractsEmail() {
