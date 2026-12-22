@@ -8,6 +8,7 @@ class BugboardBackendApplicationTests {
 
     @Test
     void contextLoads() {
+        // Verifica che il contesto Spring Boot si avvii senza errori
     }
 
 }

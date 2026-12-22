@@ -30,7 +30,7 @@ import static org.mockito.Mockito.*;
 //   - titolo nullo o vuoto                    -> IllegalArgumentException, nessun salvataggio
 //   - descrizione nulla o vuota               -> IllegalArgumentException, nessun salvataggio
 //   - tipo della issue nullo                  -> IllegalArgumentException, nessun salvataggio
-//   - dati validi                             -> issue salvata in stato TODO, reporter associato, riga in cronologia
+//   - dati validi                             -> issue salvata in stato TO.DO, reporter associato, riga in cronologia
 // addComment(issueId, text, author) - Requisito 5. Classi di equivalenza:
 //   - testo del commento nullo o vuoto        -> IllegalArgumentException, nessun accesso al DB
 //   - issue inesistente                       -> EntityNotFoundException, nessun salvataggio del commento
@@ -97,7 +97,7 @@ class IssueCreationAndCommentTest {
         IssueResponse response = issueService.createIssue(request, reporter);
 
         assertEquals("Crash al login", response.getTitle());
-        assertEquals(IssueStatus.TODO, response.getStatus()); // stato iniziale obbligatorio TODO
+        assertEquals(IssueStatus.TODO, response.getStatus()); // stato iniziale obbligatorio TO.DO
         assertEquals(IssueType.BUG, response.getType());
         assertEquals(IssuePriority.HIGH, response.getPriority());
         assertEquals(reporter.getEmail(), response.getReporter().getEmail());

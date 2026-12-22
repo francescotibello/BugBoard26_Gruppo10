@@ -70,8 +70,10 @@ class IssueServiceTest {
 
     @Test
     void setDeadline_whenActorIsNull_throwsSecurityException() {
+        LocalDate deadline = LocalDate.of(2026, 12, 31);
+
         assertThrows(SecurityException.class, () ->
-                issueService.setDeadline(1L, LocalDate.of(2026, 12, 31), null));
+                issueService.setDeadline(1L, deadline, null));
 
         verifyNoInteractions(issueRepository, historyRepository);
     }
@@ -139,9 +141,10 @@ class IssueServiceTest {
     @Test
     void setDeadline_whenActorIsNotAdmin_throwsSecurityException() {
         User normalUser = user(2L, Role.USER);
+        LocalDate deadline = LocalDate.of(2026, 12, 31);
 
         assertThrows(SecurityException.class, () ->
-                issueService.setDeadline(1L, LocalDate.of(2026, 12, 31), normalUser));
+                issueService.setDeadline(1L, deadline, normalUser));
 
         verifyNoInteractions(issueRepository, historyRepository);
     }
@@ -149,10 +152,11 @@ class IssueServiceTest {
     @Test
     void setDeadline_whenIssueDoesNotExist_throwsEntityNotFoundException() {
         User admin = user(1L, Role.ADMIN);
+        LocalDate deadline = LocalDate.of(2026, 12, 31);
         when(issueRepository.findById(99L)).thenReturn(Optional.empty());
 
         assertThrows(EntityNotFoundException.class, () ->
-                issueService.setDeadline(99L, LocalDate.of(2026, 12, 31), admin));
+                issueService.setDeadline(99L, deadline, admin));
 
         verify(issueRepository, never()).save(any(Issue.class));
     }
